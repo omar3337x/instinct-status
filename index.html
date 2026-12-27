@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="robots" content="noindex, nofollow, noarchive"/>
+<meta name="color-scheme" content="light dark"/>
+<meta name="theme-color" content="#0b0f14"/>
+<title>لوحة المتابعة</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --fg:#111418; --muted:#5c6672; --card:#fff; --line:#e2e7ec;
+    --bar:rgba(244,246,248,.9); --accent:#0b6bcb;
+    --work:#0e8a4f; --workbg:#e4f5ec;
+    --wait:#9a5b06; --waitbg:#fdf0d9;
+    --stop:#5c6672; --stopbg:#e9edf2;
+    --done:#4a5563; --donebg:#eef1f5;
+    --err:#b42318; --errbg:#fdeceb;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 6px 16px rgba(16,24,40,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b0f14; --fg:#e8edf3; --muted:#98a5b3; --card:#141b23; --line:#243040;
+      --bar:rgba(11,15,20,.9); --accent:#5aa9ff;
+      --work:#5ad39a; --workbg:#0f2f20;
+      --wait:#f0b969; --waitbg:#38280f;
+      --stop:#98a5b3; --stopbg:#1a232d;
+      --done:#98a5b3; --donebg:#1a232d;
+      --err:#ff8a80; --errbg:#3a1512;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box;min-width:0}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{
+    margin:0;background:var(--bg);color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Kufi Arabic","Cairo","Tahoma",system-ui,sans-serif;
+    font-size:clamp(14px,3.9vw,16px);line-height:1.65;
+    -webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;
+  }
+  bdi{unicode-bidi:isolate}
+  header{
+    position:sticky;top:0;z-index:10;background:var(--bar);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    padding:10px clamp(12px,3.6vw,18px) 10px;
+    padding-top:calc(10px + env(safe-area-inset-top));
+  }
+  .hrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  h1{margin:0;font-size:clamp(15px,4.4vw,19px);font-weight:800;letter-spacing:-.2px}
+  .live{display:inline-flex;align-items:center;gap:6px;font-size:clamp(11px,3vw,12.5px);color:var(--muted)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--work);box-shadow:0 0 0 3px color-mix(in srgb,var(--work) 22%,transparent)}
+  .dot.off{background:var(--wait);box-shadow:0 0 0 3px color-mix(in srgb,var(--wait) 22%,transparent)}
+  .stamp{margin-top:4px;font-size:clamp(11.5px,3.2vw,13px);color:var(--muted)}
+  .stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .stat{font-size:clamp(11px,3vw,12.5px);padding:3px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+  .stat b{color:var(--fg);font-weight:800}
+  main{padding:12px clamp(12px,3.6vw,18px) 28px;display:flex;flex-direction:column;gap:10px;max-width:760px;margin:0 auto}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .card>summary{list-style:none;cursor:pointer;padding:clamp(10px,3.2vw,14px);display:block}
+  .card>summary::-webkit-details-marker{display:none}
+  .r1{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .name{font-weight:800;font-size:clamp(14px,4vw,16px);overflow-wrap:anywhere;line-height:1.35}
+  .chip{flex:0 0 auto;font-size:clamp(10.5px,2.9vw,12px);font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
+  .s-work{color:var(--work);background:var(--workbg)}
+  .s-wait{color:var(--wait);background:var(--waitbg)}
+  .s-stop{color:var(--stop);background:var(--stopbg)}
+  .s-done{color:var(--done);background:var(--donebg)}
+  .role{margin-top:3px;font-size:clamp(12px,3.3vw,13.5px);color:var(--muted);overflow-wrap:anywhere}
+  .now{margin-top:7px;font-size:clamp(13px,3.6vw,14.5px);overflow-wrap:anywhere}
+  .r2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .tag{font-size:clamp(10.5px,2.9vw,12px);color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:2px 8px;border-radius:8px}
+  .waitbox{
+    margin-top:9px;background:var(--waitbg);color:var(--wait);
+    border-radius:10px;padding:7px 10px;font-size:clamp(12px,3.4vw,13.5px);font-weight:700;overflow-wrap:anywhere;
+  }
+  .detail{border-top:1px solid var(--line);padding:clamp(10px,3.2vw,14px);background:color-mix(in srgb,var(--card) 92%,var(--bg))}
+  .kv{font-size:clamp(12px,3.3vw,13.5px);margin-bottom:6px;overflow-wrap:anywhere}
+  .kv i{font-style:normal;color:var(--muted)}
+  h4{margin:10px 0 6px;font-size:clamp(12px,3.3vw,13px);color:var(--muted);font-weight:700}
+  ol.ups{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:9px}
+  ol.ups li{font-size:clamp(12px,3.3vw,13.5px);overflow-wrap:anywhere}
+  ol.ups time{display:block;color:var(--muted);font-size:clamp(10.5px,2.9vw,12px);margin-bottom:1px}
+  .empty{padding:26px 14px;text-align:center;color:var(--muted)}
+  footer{padding:0 clamp(12px,3.6vw,18px) 34px;max-width:760px;margin:0 auto;color:var(--muted);font-size:clamp(11px,3vw,12.5px);line-height:1.7}
+  footer p{margin:0 0 6px}
+  .sk{height:74px;border-radius:14px;background:var(--card);border:1px solid var(--line);opacity:.6}
+  #lock{max-width:420px;margin:14vh auto 0;padding:0 clamp(12px,3.6vw,18px)}
+  .lockcard{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:clamp(14px,4vw,20px)}
+  .lockcard h2{margin:0 0 4px;font-size:clamp(16px,4.4vw,19px)}
+  .lockcard p{margin:0 0 14px;color:var(--muted);font-size:clamp(12px,3.3vw,13.5px)}
+  .lockcard input{
+    width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--bg);color:var(--fg);font-size:16px;font-family:inherit;
+  }
+  .lockcard button{
+    width:100%;margin-top:10px;padding:11px 12px;border-radius:10px;border:0;
+    background:var(--accent);color:#fff;font-size:clamp(14px,3.8vw,15.5px);font-weight:700;font-family:inherit;
+  }
+  .lockcard button:disabled{opacity:.6}
+  .err{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--errbg);color:var(--err);font-size:clamp(12px,3.3vw,13.5px);display:none}
+  .err.on{display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <h1>لوحة المتابعة</h1>
+    <span class="live"><span class="dot" id="dot"></span><span id="live">لايف</span></span>
+  </div>
+  <div class="stamp">آخر تحديث: <bdi id="upd">…</bdi> · <bdi id="age">—</bdi></div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<div id="lock">
+  <div class="lockcard">
+    <h2>الصفحة مقفولة</h2>
+    <p>اكتب الباسورد عشان تفتح لوحة المتابعة. الباسورد مش محفوظ في الصفحة ولا في الريبو، وبيتخزن في الذاكرة بس لحد ما تقفل التاب.</p>
+    <form id="lockform" autocomplete="off">
+      <input id="pw" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="الباسورد"/>
+      <button id="unlock" type="submit">افتح</button>
+    </form>
+    <div class="err" id="err">الباسورد غلط. جرّب تاني.</div>
+  </div>
+</div>
+
+<main id="list" hidden></main>
+<footer id="foot" hidden>
+  <p>الحالة بتتحسب من آخر نشاط لكل وكيل: <b>شغال</b> يعني فيه نشاط في آخر 45 دقيقة، <b>واقف</b> يعني مفيش نشاط جديد، <b>مستني ردك</b> يعني فيه حاجة محتاجة قرارك، <b>خلص</b> يعني الشغلانة اتقفلت.</p>
+  <p>افتح أي كارت تشوف التفاصيل كاملة وآخر التحديثات. الصفحة بتسأل عن البيانات كل 30 ثانية وتفكها بنفس الباسورد من غير ما تسألك تاني.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var DATA_URL = "data.enc.json";
+  var STATUS = {
+    working:{label:"شغال",cls:"s-work"},
+    waiting:{label:"مستني ردك",cls:"s-wait"},
+    stalled:{label:"واقف",cls:"s-stop"},
+    done:{label:"خلص",cls:"s-done"}
+  };
+  var listEl=document.getElementById("list"), statsEl=document.getElementById("stats"),
+      updEl=document.getElementById("upd"), ageEl=document.getElementById("age"),
+      dotEl=document.getElementById("dot"), liveEl=document.getElementById("live"),
+      lockEl=document.getElementById("lock"), footEl=document.getElementById("foot"),
+      errEl=document.getElementById("err"), pwEl=document.getElementById("pw"),
+      formEl=document.getElementById("lockform"), btnEl=document.getElementById("unlock");
+
+  var PW=null, KEY=null, KDF=null, lastFetch=0, lastStamp=null, lastSig="", unlocked=false;
+
+  function b64d(s){
+    var bin=atob(s), len=bin.length, out=new Uint8Array(len);
+    for(var i=0;i<len;i++) out[i]=bin.charCodeAt(i);
+    return out;
+  }
+  async function derive(pw, salt, iter){
+    var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      {name:"PBKDF2", salt:salt, iterations:iter, hash:"SHA-256"},
+      base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  }
+  async function decrypt(bundle, key){
+    var plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(bundle.iv)}, key, b64d(bundle.ct));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  var LATIN = /([A-Za-z][A-Za-z0-9@._:\/+\-]*(?:[ ][A-Za-z0-9@._:\/+\-]+)*|\d+(?:[.\-]\d+)+)/g;
+  function fmt(s){ return esc(s).replace(LATIN,function(m){return '<bdi dir="ltr">'+m+"</bdi>";}); }
+  function when(iso){
+    try{
+      return new Intl.DateTimeFormat("ar-EG-u-nu-latn",{timeZone:"Africa/Cairo",day:"numeric",month:"long",hour:"numeric",minute:"2-digit",hour12:true}).format(new Date(iso));
+    }catch(e){ return iso||""; }
+  }
+  function plural(n,one,two,many){
+    if(n===1) return one; if(n===2) return two; if(n>=3&&n<=10) return many; return one;
+  }
+  function humanAge(sec){
+    sec=Math.max(0,Math.floor(sec));
+    if(sec<5) return "دلوقتي";
+    if(sec<60) return "من "+sec+" ثانية";
+    var m=Math.floor(sec/60);
+    if(m<60) return "من "+m+" "+plural(m,"دقيقة","دقيقتين","دقايق");
+    var h=Math.floor(m/60);
+    if(h<24){ var rm=m%60; return "من "+h+" "+plural(h,"ساعة","ساعتين","ساعات")+(rm?" و"+rm+" "+plural(rm,"دقيقة","دقيقتين","دقايق"):""); }
+    var d=Math.floor(h/24); return "من "+d+" "+plural(d,"يوم","يومين","أيام");
+  }
+
+  function cardHtml(a){
+    var st=STATUS[a.status]||STATUS.stalled;
+    var h='<details class="card" data-id="'+esc(a.id)+'">';
+    h+='<summary><div class="r1"><span class="name">'+fmt(a.name)+'</span><span class="chip '+st.cls+'">'+st.label+'</span></div>';
+    if(a.role) h+='<div class="role">'+fmt(a.role)+'</div>';
+    if(a.now) h+='<div class="now">'+fmt(a.now)+'</div>';
+    h+='<div class="r2">';
+    if(a.updated_iso) h+='<span class="tag">آخر تحديث '+fmt(humanAge((Date.now()-new Date(a.updated_iso).getTime())/1000))+'</span>';
+    if(a.cadence) h+='<span class="tag">'+fmt(a.cadence)+'</span>';
+    h+='</div>';
+    if(a.waiting_on) h+='<div class="waitbox">مستني منك: '+fmt(a.waiting_on)+'</div>';
+    h+='</summary><div class="detail">';
+    if(a.job) h+='<div class="kv"><i>الشغلانة:</i> '+fmt(a.job.title)+(a.job_status?' <i>('+fmt(a.job_status)+')</i>':'')+'</div>';
+    if(a.other_jobs&&a.other_jobs.length) h+='<div class="kv"><i>بنود تانية معاه:</i> '+fmt(a.other_jobs.join(" · "))+'</div>';
+    if(a.cadence) h+='<div class="kv"><i>إيقاعه:</i> '+fmt(a.cadence)+'</div>';
+    if(a.updated_iso) h+='<div class="kv"><i>آخر نشاط:</i> '+fmt(when(a.updated_iso))+'</div>';
+    if(a.waiting_on) h+='<div class="kv"><i>المطلوب منك:</i> '+fmt(a.waiting_on)+'</div>';
+    if(a.details&&a.details.length){
+      h+='<h4>آخر التحديثات</h4><ol class="ups">';
+      for(var i=0;i<a.details.length;i++){
+        var u=a.details[i];
+        h+='<li><time>'+fmt(when(u.at_iso))+'</time>'+fmt(u.text)+'</li>';
+      }
+      h+='</ol>';
+    }
+    h+='</div></details>';
+    return h;
+  }
+
+  function render(d){
+    var items=(d&&d.items)||[], counts={working:0,waiting:0,stalled:0,done:0};
+    for(var i=0;i<items.length;i++) counts[items[i].status]=(counts[items[i].status]||0)+1;
+    statsEl.innerHTML='<span class="stat"><b>'+counts.working+'</b> شغال</span>'+
+      '<span class="stat"><b>'+counts.waiting+'</b> مستني ردك</span>'+
+      '<span class="stat"><b>'+counts.stalled+'</b> واقف</span>'+
+      '<span class="stat"><b>'+counts.done+'</b> خلص</span>';
+    if(!items.length){ listEl.innerHTML='<div class="empty">مفيش بنود في اللوحة دلوقتي.</div>'; return; }
+    var openIds={};
+    var cur=listEl.querySelectorAll("details.card[open]");
+    for(var j=0;j<cur.length;j++) openIds[cur[j].getAttribute("data-id")]=true;
+    var html="";
+    for(var k=0;k<items.length;k++) html+=cardHtml(items[k]);
+    listEl.innerHTML=html;
+    var nodes=listEl.querySelectorAll("details.card");
+    for(var n=0;n<nodes.length;n++){ if(openIds[nodes[n].getAttribute("data-id")]) nodes[n].setAttribute("open",""); }
+  }
+
+  function tickAge(){
+    if(!lastStamp) return;
+    ageEl.textContent=humanAge((Date.now()-new Date(lastStamp).getTime())/1000);
+    var fresh=(Date.now()-lastFetch)<90000;
+    dotEl.className="dot"+(fresh?"":" off");
+    liveEl.textContent=fresh?"لايف":"بيحاول يتصل";
+  }
+
+  async function load(){
+    var r = await fetch(DATA_URL+"?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok) throw new Error("http "+r.status);
+    var bundle = await r.json();
+    var kdfKey = bundle.salt+":"+bundle.iter;
+    if(!KEY || KDF!==kdfKey){
+      KEY = await derive(PW, b64d(bundle.salt), bundle.iter);
+      KDF = kdfKey;
+    }
+    var data = await decrypt(bundle, KEY);
+    lastFetch=Date.now();
+    lastStamp=data.generated_at||new Date().toISOString();
+    updEl.textContent=when(lastStamp);
+    if(!unlocked){
+      unlocked=true;
+      lockEl.hidden=true; lockEl.style.display="none";
+      listEl.hidden=false; footEl.hidden=false;
+    }
+    var sig=JSON.stringify({g:data.generated_at,i:(data.items||[]).map(function(x){return [x.id,x.status,x.now,x.updated_iso,x.waiting_on];})});
+    if(sig!==lastSig){ lastSig=sig; render(data); }
+    tickAge();
+  }
+
+  async function refresh(){
+    if(!PW) return;
+    try{ await load(); }
+    catch(e){
+      if(String(e&&e.message||"").indexOf("http")===0){ dotEl.className="dot off"; liveEl.textContent="مش قادر يجيب البيانات"; }
+    }
+  }
+
+  formEl.addEventListener("submit", async function(ev){
+    ev.preventDefault();
+    var v=pwEl.value;
+    if(!v) return;
+    errEl.className="err";
+    btnEl.disabled=true;
+    PW=v; KEY=null; KDF=null;
+    try{
+      await load();
+      setInterval(refresh, 30000);
+    }catch(e){
+      PW=null; KEY=null; KDF=null;
+      errEl.className="err on";
+    }finally{ btnEl.disabled=false; }
+  });
+
+  setInterval(tickAge, 1000);
+  // probe: if the data file is missing or the page is not yet unlocked, stay on the lock screen.
+  fetch(DATA_URL+"?probe="+Date.now(),{cache:"no-store"}).then(function(r){
+    if(!r.ok){ errEl.textContent="ملف البيانات مش موجود."; errEl.className="err on"; }
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
