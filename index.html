@@ -56,6 +56,10 @@
   .stat{font-size:clamp(11px,3vw,12.5px);padding:3px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
   .stat b{color:var(--fg);font-weight:800}
   main{padding:12px clamp(12px,3.6vw,18px) 28px;display:flex;flex-direction:column;gap:10px;max-width:760px;margin:0 auto}
+  .grp{margin:clamp(14px,4vw,20px) 0 0}
+  .grp>h3{margin:0 0 clamp(6px,2vw,9px);font-size:clamp(13px,3.6vw,15px);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .grp>h3 .cnt{font-size:clamp(10.5px,2.9vw,12px);color:var(--muted);font-weight:400}
+  .grp>h3 .gt{margin-inline-start:auto;font-size:clamp(10.5px,2.9vw,12px);color:var(--muted);font-weight:400}
   .card{
     background:var(--card);border:1px solid var(--line);border-radius:14px;
     box-shadow:var(--shadow);overflow:hidden;
@@ -180,6 +184,11 @@
       return new Intl.DateTimeFormat("ar-EG-u-nu-latn",{timeZone:"Africa/Cairo",day:"numeric",month:"long",hour:"numeric",minute:"2-digit",hour12:true}).format(new Date(iso));
     }catch(e){ return iso||""; }
   }
+  function shortWhen(iso){
+    try{
+      return new Intl.DateTimeFormat("ar-EG-u-nu-latn",{timeZone:"Africa/Cairo",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true}).format(new Date(iso));
+    }catch(e){ return iso||""; }
+  }
   function plural(n,one,two,many){
     if(n===1) return one; if(n===2) return two; if(n>=3&&n<=10) return many; return one;
   }
@@ -201,7 +210,8 @@
     if(a.role) h+='<div class="role">'+fmt(a.role)+'</div>';
     if(a.now) h+='<div class="now">'+fmt(a.now)+'</div>';
     h+='<div class="r2">';
-    if(a.updated_iso) h+='<span class="tag">آخر تحديث '+fmt(humanAge((Date.now()-new Date(a.updated_iso).getTime())/1000))+'</span>';
+    if(a.updated_iso) h+='<span class="tag">'+fmt(shortWhen(a.updated_iso))+'</span>';
+    if(a.updated_iso) h+='<span class="tag">من '+fmt(humanAge((Date.now()-new Date(a.updated_iso).getTime())/1000))+'</span>';
     if(a.cadence) h+='<span class="tag">'+fmt(a.cadence)+'</span>';
     h+='</div>';
     if(a.waiting_on) h+='<div class="waitbox">مستني منك: '+fmt(a.waiting_on)+'</div>';
@@ -234,8 +244,30 @@
     var openIds={};
     var cur=listEl.querySelectorAll("details.card[open]");
     for(var j=0;j<cur.length;j++) openIds[cur[j].getAttribute("data-id")]=true;
+    // group by topic: topics ordered by their newest activity, rows inside newest first
+    var order=[], byTopic={};
+    for(var g=0;g<items.length;g++){
+      var it=items[g], tp=it.topic||"مواضيع تانية";
+      if(!byTopic[tp]){ byTopic[tp]=[]; order.push(tp); }
+      byTopic[tp].push(it);
+    }
+    function tsOf(x){ var t=x.updated_iso?new Date(x.updated_iso).getTime():0; return isNaN(t)?0:t; }
+    var gmax={};
+    for(var q=0;q<order.length;q++){
+      var arr=byTopic[order[q]], mx=0;
+      for(var r=0;r<arr.length;r++) mx=Math.max(mx,tsOf(arr[r]));
+      arr.sort(function(a,b){ return tsOf(b)-tsOf(a); });
+      gmax[order[q]]=mx;
+    }
+    order.sort(function(a,b){ return gmax[b]-gmax[a]; });
     var html="";
-    for(var k=0;k<items.length;k++) html+=cardHtml(items[k]);
+    for(var g2=0;g2<order.length;g2++){
+      var tp2=order[g2], rows=byTopic[tp2];
+      html+='<section class="grp"><h3><span>'+fmt(tp2)+'</span><span class="cnt">'+rows.length+'</span>'+
+            (gmax[tp2]?'<span class="gt">آخر حركة '+fmt(shortWhen(new Date(gmax[tp2]).toISOString()))+'</span>':'')+'</h3>';
+      for(var k=0;k<rows.length;k++) html+=cardHtml(rows[k]);
+      html+='</section>';
+    }
     listEl.innerHTML=html;
     var nodes=listEl.querySelectorAll("details.card");
     for(var n=0;n<nodes.length;n++){ if(openIds[nodes[n].getAttribute("data-id")]) nodes[n].setAttribute("open",""); }
@@ -267,7 +299,7 @@
       lockEl.hidden=true; lockEl.style.display="none";
       listEl.hidden=false; footEl.hidden=false;
     }
-    var sig=JSON.stringify({g:data.generated_at,i:(data.items||[]).map(function(x){return [x.id,x.status,x.now,x.updated_iso,x.waiting_on];})});
+    var sig=JSON.stringify({g:data.generated_at,i:(data.items||[]).map(function(x){return [x.id,x.status,x.now,x.updated_iso,x.waiting_on,x.topic];})});
     if(sig!==lastSig){ lastSig=sig; render(data); }
     tickAge();
   }
